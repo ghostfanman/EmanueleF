@@ -25,7 +25,7 @@ while read -r checksum part; do
         printf 'Ungültiger Eintrag in der Teileliste.\n' >&2
         exit 1
     fi
-    if ! printf '%s  %s\n' "$checksum" "$part" | sha256sum --check --status; then
+    if [[ ! -f $part ]] || ! printf '%s  %s\n' "$checksum" "$part" | sha256sum --check --status; then
         curl --fail --location --retry 3 --continue-at - -o "$part.partial" "$release/$part"
         printf '%s  %s\n' "$checksum" "$part.partial" | sha256sum --check
         mv "$part.partial" "$part"
