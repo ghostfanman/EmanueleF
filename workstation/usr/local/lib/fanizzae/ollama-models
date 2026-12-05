@@ -2,6 +2,7 @@
 set -eu
 
 seed=/opt/emanuelef/models
+[ -d "$seed/blobs" ] || exit 0
 models=${OLLAMA_MODELS:?}
 stamp="$models/.emanuelef-preloaded"
 [ ! -e "$stamp" ] || exit 0

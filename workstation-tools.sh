@@ -3,6 +3,7 @@ set -euo pipefail
 
 cache=$1
 overlay=$2
+edition=${3:-personal}
 codex_version=0.174.0
 claude_version=2.1.337
 codex_asset=codex-package-x86_64-unknown-linux-musl.tar.gz
@@ -30,11 +31,13 @@ if [[ ! -x "$cache/codex-$codex_version/bin/codex" ]]; then
     mv "${manifest%/*}" "$cache/codex-$codex_version"
 fi
 cp -a "$cache/codex-$codex_version/." "$overlay/opt/emanuelef/codex/"
-download "https://downloads.claude.ai/claude-code-releases/$claude_version/linux-x64/claude" \
-    e102f5752019657477a0f39f9c8eed2bab7bf99e6adbbe4be10f939a8990e282 "$cache/claude-$claude_version"
-install -m755 "$cache/claude-$claude_version" "$overlay/opt/emanuelef/claude"
 ln -s ../../../opt/emanuelef/codex/bin/codex "$overlay/usr/local/bin/codex"
-ln -s ../../../opt/emanuelef/claude "$overlay/usr/local/bin/claude"
+if [[ $edition == personal ]]; then
+    download "https://downloads.claude.ai/claude-code-releases/$claude_version/linux-x64/claude" \
+        e102f5752019657477a0f39f9c8eed2bab7bf99e6adbbe4be10f939a8990e282 "$cache/claude-$claude_version"
+    install -m755 "$cache/claude-$claude_version" "$overlay/opt/emanuelef/claude"
+    ln -s ../../../opt/emanuelef/claude "$overlay/usr/local/bin/claude"
+fi
 
 download https://deb.debian.org/debian/pool/main/b/btop/btop_1.3.2-0.1_amd64.deb \
     8a36a753580e57877cc6abd674e394ff395030dec7075871974e97cb9f18b626 "$cache/btop.deb"
@@ -60,6 +63,10 @@ fi
 install -m755 "$ollama_release/bin/ollama" "$overlay/usr/local/bin/ollama"
 mkdir -p "$overlay/usr/local/lib/ollama"
 cp -a "$ollama_release/lib/ollama/." "$overlay/usr/local/lib/ollama/"
+
+if [[ $edition == --public ]]; then
+    exit 0
+fi
 
 registry=https://registry.ollama.ai/v2/huihui_ai/qwen3.5-abliterated
 model_manifest=manifests/registry.ollama.ai/huihui_ai/qwen3.5-abliterated/9b

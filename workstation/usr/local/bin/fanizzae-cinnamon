@@ -20,5 +20,9 @@ for layout in \
     applets="${applets:+$applets, }'panel1:${position%:*}:$applet:${layout##*:}'"
 done
 gsettings set org.cinnamon enabled-applets "[$applets]"
+browser=firefox-esr.desktop
+if command -v google-chrome >/dev/null; then
+    browser=google-chrome.desktop
+fi
 gsettings set org.cinnamon favorite-apps \
-    "['google-chrome.desktop', 'nemo.desktop', 'xfce4-terminal.desktop', 'emanuelef-systemmonitor.desktop', 'cinnamon-settings.desktop']"
+    "['$browser', 'nemo.desktop', 'xfce4-terminal.desktop', 'emanuelef-systemmonitor.desktop', 'cinnamon-settings.desktop']"
