@@ -4,7 +4,7 @@ Die öffentliche Ausgabe enthält den Cinnamon-Arbeitsplatz und die Klassik-Ausg
 
 ## USB-Stick erstellen
 
-Verwende einen Stick mit mindestens 16 GB. Unter Linux Mint öffnest du den USB-Abbildersteller, wählst das ISO und kontrollierst den Zielstick. Beim Schreiben wird der vorhandene Inhalt des Sticks gelöscht. Das Programm schreibt das Abbild auf das gesamte Gerät. Eine Dateiablage per Dateimanager erzeugt auf einem gewöhnlichen Stick kein startfähiges Medium.
+Verwende einen Stick mit mindestens 8 GB für die öffentliche Ausgabe oder 16 GB für den persönlichen Build. Unter Linux Mint öffnest du den USB-Abbildersteller, wählst das ISO und kontrollierst den Zielstick. Beim Schreiben wird der vorhandene Inhalt des Sticks gelöscht. Das Programm schreibt das Abbild auf das gesamte Gerät. Eine Dateiablage per Dateimanager erzeugt auf einem gewöhnlichen Stick kein startfähiges Medium.
 
 Stecke den Stick in den Zielrechner, öffne dessen Bootmenü und wähle den USB-Eintrag. Das Medium ist für x86-64 mit BIOS oder UEFI bei deaktiviertem Secure Boot gebaut. Die zum Rechner passende Bootmenü-Taste zeigt häufig der Hersteller beim Einschalten an.
 

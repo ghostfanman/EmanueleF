@@ -18,7 +18,7 @@ Die öffentliche ISO verwendet Firefox ESR als Standardbrowser. [Google Chrome](
 ## Vom Download zum Desktop
 
 1. Lade die ISO-Teile im [Release](https://github.com/ghostfanman/EmanueleF/releases/latest) herunter und füge sie nach der Anleitung dort zusammen. Prüfe anschließend die SHA-256-Summe.
-2. Schreibe die fertige ISO mit einem Abbildschreiber auf einen USB-Stick mit mindestens **16 GB**. Der Inhalt des Sticks wird dabei überschrieben.
+2. Schreibe die fertige ISO mit einem Abbildschreiber auf einen USB-Stick mit mindestens **8 GB**. Der Inhalt des Sticks wird dabei überschrieben.
 3. Starte den Rechner über sein Bootmenü vom USB-Stick. Beim ThinkPad L14 Gen 1 öffnet **F12** das Bootmenü.
 4. Wähle **EmanueleF | Arbeitsplatz live starten**. Wenn du das System installieren möchtest, öffne **EmanueleF installieren** auf dem Desktop.
 
