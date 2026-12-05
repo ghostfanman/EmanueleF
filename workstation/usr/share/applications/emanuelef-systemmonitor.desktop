@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Systemmonitor
+Comment=Temperaturen, Akku, Arbeitsspeicher und Auslastung
+Icon=utilities-system-monitor
+Exec=sysmon
+Terminal=false
+Categories=System;Monitor;

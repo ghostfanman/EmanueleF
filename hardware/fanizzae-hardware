@@ -1,0 +1,21 @@
+#!/bin/sh
+# Read the kernel's current device inventory, including devices added after boot.
+set -eu
+if [ -d /sys/firmware/efi ]; then boot=UEFI; else boot=BIOS; fi
+printf 'Startmodus: %s\nKernel: %s\n\nLaufwerke\n' "$boot" "$(uname -r)"
+lsblk -d -e 7 -o NAME,SIZE,TYPE,TRAN,MODEL
+printf '\nPCI-Geräte und Treiber\n'
+lspci -nnk
+printf '\nUSB-Geräte und Treiber\n'
+lsusb -t
+printf '\nNetzwerk\n'
+nmcli -f DEVICE,TYPE,STATE device status || true
+if [ -r /proc/asound/cards ]; then
+    printf '\nAudiogeräte\n'
+    cat /proc/asound/cards
+fi
+printf '\nEingabegeräte\n'
+for name in /sys/class/input/input*/name; do
+    [ -r "$name" ] && cat "$name"
+done
+exit 0

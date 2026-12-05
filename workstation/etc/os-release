@@ -1,0 +1,9 @@
+PRETTY_NAME="EmanueleF 1.0 (Arbeitsplatz)"
+NAME="EmanueleF"
+ID=fanizzae
+ID_LIKE=debian
+VERSION_ID="1.0"
+VERSION="1.0"
+VERSION_CODENAME=trixie
+VARIANT="Arbeitsplatz"
+VARIANT_ID=workstation

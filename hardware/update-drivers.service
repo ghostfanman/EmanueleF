@@ -1,0 +1,11 @@
+[Unit]
+Description=Install available Debian graphics and network driver updates
+After=network-online.target
+Wants=network-online.target
+ConditionKernelCommandLine=!boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fanizzae-update-drivers
+Restart=on-failure
+RestartSec=1h

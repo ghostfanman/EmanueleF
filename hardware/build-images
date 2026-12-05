@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Build package-managed hardware images in a disposable Debian guest.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cache=$PWD/build/workstation-cache
+mkdir -p "$cache"
+base=debian-live-13.8.0-amd64-xfce.iso
+digest=71e9088e8ed73828d77c28a2f6da8b0d1885c0fe669ef359beb1aa92316358786e1cf15cfa9fe2fc84f1746dc38275acbe56f1aad67496b8e6be73c716fcbd45
+exec 9>"$cache/hardware.lock"
+flock 9
+if [[ ! -s "$cache/$base" ]]; then
+    for release in debian-cd/current-live mirror/cdimage/archive/13.8.0-live; do
+        if curl -fL --retry 2 -o "$cache/$base.part" "https://cdimage.debian.org/$release/amd64/iso-hybrid/$base"; then
+            mv "$cache/$base.part" "$cache/$base"
+            break
+        fi
+    done
+fi
+printf '%s  %s\n' "$digest" "$cache/$base" | sha512sum -c -
+work=$(mktemp -d "$cache/hardware.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+key=$( (sha256sum hardware/{build-images,guest-build}; echo "${FANIZZAE_HARDWARE_REVISION:-1}"; echo "$digest") | sha256sum | cut -d' ' -f1)
+result="$cache/images-$key"
+if [[ ! -e "$result/complete" ]]; then
+    mkdir "$work/share"
+    cp hardware/guest-build "$work/share/"
+    xorriso -abort_on FAILURE -osirrox on -indev "$cache/$base" -follow link \
+        -extract /live/vmlinuz "$work/linux" -extract /live/initrd.img "$work/initrd"
+    truncate -s 35G "$work/scratch.img"
+    mkfs.ext4 -q -F "$work/scratch.img"
+    # The guest can only write the temporary workspace and virtual scratch disk.
+    qemu-system-x86_64 -machine accel=kvm:tcg -cpu max -smp 6 -m 8192 \
+        -display none -monitor none -serial stdio -no-reboot \
+        -drive "file=$cache/$base,media=cdrom,readonly=on" \
+        -drive "file=$work/scratch.img,if=virtio,format=raw" -nic user,model=virtio-net-pci \
+        -virtfs "local,path=$work/share,mount_tag=output,security_model=none" \
+        -kernel "$work/linux" -initrd "$work/initrd" \
+        -append 'boot=live noeject quiet console=ttyS0 panic=5 init=/bin/bash -- -c "mount -t 9p -o trans=virtio,version=9p2000.L output /mnt && bash /mnt/guest-build; sync; echo o > /proc/sysrq-trigger"'
+    test -f "$work/share/images/complete"
+    mv "$work/share/images" "$result"
+fi
+ln -sfn "$(basename "$result")" "$cache/.current-hardware"
+mv -Tf "$cache/.current-hardware" "$cache/current-hardware"

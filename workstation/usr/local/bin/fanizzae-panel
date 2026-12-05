@@ -1,0 +1,42 @@
+#!/bin/sh
+set -e
+
+panel=/panels/panel-3
+menu=/plugins/plugin-101
+
+panel_property() {
+    xfconf-query -c xfce4-panel -p "$1" --create -t "$2" -s "$3"
+}
+
+panel_property /configver int 2
+panel_property "$panel/position" string 'p=10;x=0;y=0'
+panel_property "$panel/position-locked" bool true
+panel_property "$panel/length" uint 100
+panel_property "$panel/size" uint 41
+
+panel_property "$menu" string whiskermenu
+panel_property "$menu/button-icon" string fanizzae
+panel_property "$menu/button-title" string Menü
+panel_property "$menu/show-button-title" bool true
+panel_property "$menu/position-categories-alternate" bool true
+panel_property "$menu/position-search-alternate" bool true
+
+panel_property /plugins/plugin-102 string tasklist
+panel_property /plugins/plugin-102/grouping uint 1
+panel_property /plugins/plugin-102/show-labels bool false
+panel_property /plugins/plugin-103 string separator
+panel_property /plugins/plugin-103/expand bool true
+panel_property /plugins/plugin-103/style uint 0
+panel_property /plugins/plugin-104 string systray
+panel_property /plugins/plugin-104/square-icons bool true
+panel_property /plugins/plugin-105 string notification-plugin
+panel_property /plugins/plugin-106 string pulseaudio
+panel_property /plugins/plugin-107 string clock
+panel_property /plugins/plugin-108 string showdesktop
+
+xfconf-query -c xfce4-panel -p "$panel/plugin-ids" --create --force-array \
+    -t int -s 101 -t int -s 102 -t int -s 103 -t int -s 104 \
+    -t int -s 105 -t int -s 106 -t int -s 107 -t int -s 108
+xfconf-query -c xfce4-panel -p /panels --create --force-array -t int -s 3
+
+xfce4-panel --restart

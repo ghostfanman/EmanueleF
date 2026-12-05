@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install EmanueleF
+Name[de]=EmanueleF installieren
+Exec=calamares-install-debian
+Icon=drive-harddisk
+Terminal=false
+Categories=System;

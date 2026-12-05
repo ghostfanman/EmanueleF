@@ -1,0 +1,12 @@
+[Unit]
+Description=Check Debian hardware packages daily
+ConditionKernelCommandLine=!boot=live
+
+[Timer]
+OnBootSec=5min
+OnCalendar=daily
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cache=$1
+base=$(realpath "$2")
+layer=cinnamon
+input_key="$(basename "$(dirname "$base")")/$(basename "$base")"
+if [[ -n ${3:-} ]]; then
+    layer=chrome
+    chrome=$(realpath "$3")
+    input_key="$input_key:$(sha256sum "$chrome" | cut -d' ' -f1)"
+fi
+key=$( (sha256sum hardware/{build-workstation-layer,guest-workstation-layer}; printf '%s\n' "$input_key") | sha256sum | cut -d' ' -f1)
+result="$cache/$layer-$key"
+
+(
+    flock 9
+    if [[ ! -s "$result/filesystem.squashfs" ]]; then
+        work=$(mktemp -d "$cache/$layer-build.XXXXXXXX")
+        trap 'find "$work" -depth -delete' EXIT
+        mkdir "$work/share"
+        cp hardware/guest-workstation-layer "$work/share/"
+        if [[ $layer == chrome ]]; then
+            cp "$chrome" "$work/share/google-chrome.deb"
+        fi
+        live_iso="$cache/debian-live-13.8.0-amd64-xfce.iso"
+        xorriso -abort_on FAILURE -osirrox on -indev "$live_iso" -follow link \
+            -extract /live/vmlinuz "$work/linux" -extract /live/initrd.img "$work/initrd"
+        truncate -s 20G "$work/scratch.img"
+        mkfs.ext4 -q -F "$work/scratch.img"
+        qemu-system-x86_64 -machine accel=kvm:tcg -cpu max -smp 6 -m 8192 \
+            -display none -monitor none -serial stdio -no-reboot \
+            -drive "file=$live_iso,media=cdrom,readonly=on" \
+            -drive "file=$work/scratch.img,if=virtio,format=raw" -nic user,model=virtio-net-pci \
+            -virtfs "local,path=$work/share,mount_tag=output,security_model=none" \
+            -virtfs "local,path=$base,mount_tag=base,security_model=none,readonly=on" \
+            -kernel "$work/linux" -initrd "$work/initrd" \
+            -append 'boot=live noeject quiet console=ttyS0 panic=5 init=/bin/bash -- -c "mount -t 9p -o trans=virtio,version=9p2000.L output /mnt && bash /mnt/guest-workstation-layer; sync; echo o > /proc/sysrq-trigger"'
+        test -f "$work/share/image/complete"
+        cp -l "$base"/{vmlinuz,initrd.img} "$work/share/image/"
+        mv "$work/share/image" "$result"
+    fi
+) 9>"$cache/$layer.lock" >&2
+printf '%s\n' "$result"

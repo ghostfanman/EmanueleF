@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=FanizzaE Handbuch
+Exec=exo-open /usr/share/doc/fanizzae/handbuch.html
+Icon=help-browser
+Categories=Documentation;Utility;
+Terminal=false

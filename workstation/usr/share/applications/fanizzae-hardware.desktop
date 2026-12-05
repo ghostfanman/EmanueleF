@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hardwareübersicht
+Comment=Erkannte Geräte und aktive Treiber anzeigen
+Exec=xfce4-terminal --hold --execute /usr/local/bin/fanizzae-hardware
+Icon=computer
+Terminal=false
+Categories=System;

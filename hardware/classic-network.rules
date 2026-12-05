@@ -1,0 +1,12 @@
+// The single Klassik desktop user can configure connections from the terminal.
+polkit.addRule(function(action, subject) {
+    if (subject.user === "fanizzae" && [
+        "org.freedesktop.NetworkManager.network-control",
+        "org.freedesktop.NetworkManager.wifi.scan",
+        "org.freedesktop.NetworkManager.enable-disable-wifi",
+        "org.freedesktop.NetworkManager.settings.modify.system",
+        "org.freedesktop.NetworkManager.settings.modify.own"
+    ].indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+});

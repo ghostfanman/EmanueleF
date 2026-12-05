@@ -1,0 +1,16 @@
+[connection]
+id=USB-Ethernet (DHCP)
+uuid=75f14cb7-31e5-4afe-b63b-d065752f7fc4
+type=ethernet
+autoconnect=true
+autoconnect-priority=-10
+multi-connect=3
+
+[match]
+driver=cdc_ether;rndis_host;cdc_subset;
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto

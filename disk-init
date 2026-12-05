@@ -1,0 +1,40 @@
+#!/bin/sh
+export PATH=/bin:/usr/sbin:/usr/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+while IFS= read -r module; do
+    insmod "/modules/$module" || echo "Modul: $module"
+done < /modules/load
+cmdline=" $(cat /proc/cmdline) "
+case "$cmdline" in
+    *" fanizzae.install "*)
+        tty=/dev/tty1
+        case "$cmdline" in *" fanizzae.serial "*) tty=/dev/ttyS0 ;; esac
+        exec <"$tty" >"$tty" 2>&1
+        if [ "$tty" = /dev/tty1 ]; then chvt 1; fi
+        if ! /bin/installer; then
+            echo "Installation abgebrochen. Zum Ausschalten Eingabetaste druecken."
+            read -r answer
+        fi
+        poweroff -f
+        ;;
+esac
+for word in $cmdline; do
+    case "$word" in root=PARTUUID=*) part=${word#root=PARTUUID=} ;; esac
+done
+if [ -n "$part" ]; then
+    for attempt in $(seq 1 30); do
+        device=$(/usr/sbin/blkid -c /dev/null -t "PARTUUID=$part" -o device)
+        if [ -b "$device" ] && mount -t ext4 -o rw "$device" /target; then
+            # The installed init mounts fresh device and kernel filesystems.
+            umount /sys
+            umount /proc
+            umount /dev
+            exec switch_root /target /init
+        fi
+        sleep 1
+    done
+fi
+echo "FanizzaE: Systempartition nicht verfuegbar."
+exec sh </dev/console >/dev/console 2>&1

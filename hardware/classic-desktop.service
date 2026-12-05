@@ -1,0 +1,17 @@
+[Unit]
+Description=FanizzaE Klassik Desktop
+After=systemd-udev-trigger.service systemd-user-sessions.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/fanizzae-classic
+StandardOutput=journal+console
+StandardError=journal+console
+TTYPath=/dev/tty1
+StandardInput=tty
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

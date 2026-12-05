@@ -1,0 +1,38 @@
+#!/bin/sh
+case "$1" in
+    bound|renew)
+        busybox ip -4 addr flush dev "$interface"
+        prefix=0
+        mask=$subnet
+        while [ -n "$mask" ]; do
+            part=${mask%%.*}
+            case "$part" in
+                255) prefix=$((prefix + 8)) ;;
+                254) prefix=$((prefix + 7)) ;;
+                252) prefix=$((prefix + 6)) ;;
+                248) prefix=$((prefix + 5)) ;;
+                240) prefix=$((prefix + 4)) ;;
+                224) prefix=$((prefix + 3)) ;;
+                192) prefix=$((prefix + 2)) ;;
+                128) prefix=$((prefix + 1)) ;;
+                0) ;;
+                *) exit 1 ;;
+            esac
+            [ "$mask" = "$part" ] && break
+            mask=${mask#*.}
+        done
+        [ -n "$subnet" ] || prefix=24
+        busybox ip addr add "$ip/$prefix" dev "$interface"
+        set -- $router
+        if [ "$#" -gt 0 ]; then
+            busybox ip route replace default via "$1" dev "$interface"
+        fi
+        : > /etc/resolv.conf
+        for address in $dns; do
+            printf 'nameserver %s\n' "$address" >> /etc/resolv.conf
+        done
+        ;;
+    deconfig)
+        busybox ip -4 addr flush dev "$interface"
+        ;;
+esac

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+overlay=$1
+install -Dm755 hardware/fanizzae-hardware "$overlay/usr/local/bin/fanizzae-hardware"
+install -Dm755 hardware/update-drivers "$overlay/usr/local/sbin/fanizzae-update-drivers"
+for type in service timer; do
+    install -Dm644 "hardware/update-drivers.$type" "$overlay/etc/systemd/system/fanizzae-update-drivers.$type"
+done
+mkdir -p "$overlay/etc/systemd/system/timers.target.wants"
+ln -s ../fanizzae-update-drivers.timer "$overlay/etc/systemd/system/timers.target.wants/fanizzae-update-drivers.timer"
+install -Dm600 hardware/usb-ethernet.nmconnection "$overlay/etc/NetworkManager/system-connections/usb-ethernet.nmconnection"
+mkdir -p "$overlay/etc/modprobe.d"
+printf 'softdep cdc_subset pre: cdc_ether rndis_host\n' > "$overlay/etc/modprobe.d/fanizzae-usb-ethernet.conf"
+printf 'FanizzaE \\n \\l\n\n' > "$overlay/etc/issue"
+printf 'FanizzaE\n' > "$overlay/etc/issue.net"

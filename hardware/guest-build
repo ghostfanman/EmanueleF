@@ -1,0 +1,102 @@
+#!/bin/bash
+# Runs only in the build VM with its own empty ext4 scratch disk.
+set -Eeuo pipefail
+trap 'echo "Hardware-Build fehlgeschlagen in Zeile $LINENO: $BASH_COMMAND" >&2' ERR
+export PATH=/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C DEBIAN_FRONTEND=noninteractive
+mkdir -p /work /dev/pts
+mountpoint -q /dev/pts || mount -t devpts devpts /dev/pts
+mount /dev/vda /work
+cd /work
+mkdir lower upper overlay-work workstation classic /mnt/images
+mkdir -p /mnt/packages
+nic=$(ls /sys/class/net | grep -v '^lo$' | head -1)
+ip link set lo up
+ip link set "$nic" up
+ip address add 10.0.2.15/24 dev "$nic"
+ip route replace default via 10.0.2.2
+rm -f /etc/resolv.conf
+echo 'nameserver 10.0.2.3' > /etc/resolv.conf
+
+sources() {
+    cat > "$1/etc/apt/sources.list" <<'LIST'
+deb https://deb.debian.org/debian trixie main non-free-firmware
+deb https://deb.debian.org/debian trixie-updates main non-free-firmware
+deb https://deb.debian.org/debian-security trixie-security main non-free-firmware
+LIST
+    # Calamares replaces sources.list after installation. Keep backports separate.
+    echo 'deb https://deb.debian.org/debian trixie-backports main non-free-firmware' > "$1/etc/apt/sources.list.d/fanizzae-backports.list"
+}
+prepare() {
+    local root=$1
+    sources "$root"
+    find /mnt/packages -maxdepth 1 -name '*.deb' -exec cp -t "$root/var/cache/apt/archives" {} +
+    rm -f "$root/etc/resolv.conf"
+    cp /etc/resolv.conf "$root/etc/resolv.conf"
+    for path in dev proc sys; do mount --rbind "/$path" "$root/$path"; mount --make-rslave "$root/$path"; done
+    mount -t tmpfs none "$root/run"
+    printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
+    chmod 755 "$root/usr/sbin/policy-rc.d"
+    printf 'Acquire::Retries "3";\nAcquire::Languages "none";\n' > "$root/etc/apt/apt.conf.d/80fanizzae-build"
+    chroot "$root" apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
+}
+finish() {
+    local root=$1 kind=$2
+    local kernel release
+    kernel=$(ls "$root/boot"/vmlinuz-* | sort -V | tail -1)
+    release=${kernel##*/vmlinuz-}
+    # live-tools skips initramfs updates on a running ISO. Build for the target
+    # kernel explicitly with the generic initramfs-tools hardware profile.
+    if [[ ! -s "$root/boot/initrd.img-$release" ]]; then
+        chroot "$root" mkinitramfs -o "/boot/initrd.img-$release" "$release"
+    fi
+    chroot "$root" systemctl enable NetworkManager.service
+    rm -f "$root/usr/sbin/policy-rc.d" "$root/etc/apt/apt.conf.d/80fanizzae-build"
+    : > "$root/etc/machine-id"
+    : > "$root/etc/resolv.conf"
+    find "$root/var/cache/apt/archives" -maxdepth 1 -name '*.deb' -exec cp -n -t /mnt/packages {} +
+    chroot "$root" apt-get clean
+    rm -rf "$root/var/lib/apt/lists/"*
+    for path in run sys proc dev; do umount -R "$root/$path"; done
+    test -s "$root/boot/initrd.img-$release"
+    mkdir "/mnt/images/$kind"
+    du -sx -B1 "$root" | cut -f1 > "/mnt/images/$kind/filesystem.size"
+    cp "$kernel" "/mnt/images/$kind/vmlinuz"
+    cp "$root/boot/initrd.img-$release" "/mnt/images/$kind/initrd.img"
+    chroot "$root" dpkg-query -W -f='${binary:Package}\t${Version}\n' > "/mnt/images/$kind/filesystem.packages"
+    mksquashfs "$root" "/mnt/images/$kind/filesystem.squashfs" -noappend -comp zstd -Xcompression-level 8 -no-progress -processors 5
+}
+mount -o loop,ro /run/live/medium/live/filesystem.squashfs lower
+mount -t overlay overlay -o lowerdir=/work/lower,upperdir=/work/upper,workdir=/work/overlay-work workstation
+prepare workstation
+mapfile -t firmware < <(chroot workstation dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1=="ii" && ($2 ~ /^firmware-/ || $2 ~ /^(atmel-firmware|bluez-firmware|wireless-regdb)$/) {print $2}')
+hardware=(linux-image-amd64 "${firmware[@]}" firmware-nvidia-gsp intel-microcode amd64-microcode alsa-ucm-conf libgl1-mesa-dri mesa-vulkan-drivers mesa-va-drivers xserver-xorg-video-all network-manager wpasupplicant iw pciutils usbutils)
+chroot workstation apt-get -y --no-install-recommends -t trixie-backports install "${hardware[@]}"
+# The original live kernel has already been replaced. Keep one kernel on the stick.
+old=$(uname -r)
+latest=$(ls workstation/boot/vmlinuz-* | sort -V | tail -1)
+if [[ ${latest##*/vmlinuz-} != "$old" ]]; then
+    chroot workstation apt-get -y purge "linux-image-$old"
+fi
+finish workstation workstation
+
+# Bootstrap a small, independently updatable Debian root for the framebuffer desktop.
+sources ''
+apt-get -o Acquire::Retries=3 update
+apt-get -y --no-install-recommends install debootstrap wget
+debootstrap --variant=minbase --include=ca-certificates --arch=amd64 trixie classic https://deb.debian.org/debian
+prepare classic
+chroot classic apt-get -y --no-install-recommends install systemd-sysv dbus libpam-systemd polkitd kmod iproute2 udev \
+    initramfs-tools live-boot busybox keyboard-configuration console-setup firefox-esr xvfb xterm x11-xkb-utils \
+    xfonts-base fonts-dejavu-core libxtst6 libx11-6 pciutils usbutils parted e2fsprogs ca-certificates \
+    fdisk dosfstools grub2-common grub-pc-bin grub-efi-amd64-bin squashfs-tools alsa-utils bluez libinput-tools
+# These two legacy firmware packages prompt for licence acceptance on a fresh
+# install. Debian Live already carries them in the workstation.
+classic_hardware=(xserver-xorg-video-intel xserver-xorg-video-qxl)
+for package in "${hardware[@]}"; do
+    case "$package" in firmware-ipw2x00|firmware-ivtv) continue ;; esac
+    classic_hardware+=("$package")
+done
+chroot classic apt-get -y --no-install-recommends -t trixie-backports install "${classic_hardware[@]}"
+chroot classic useradd -m -u 1000 -U -G netdev -s /bin/sh fanizzae
+finish classic classic
+touch /mnt/images/complete

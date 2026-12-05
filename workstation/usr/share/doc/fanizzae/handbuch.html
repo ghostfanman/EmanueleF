@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><title>FanizzaE Handbuch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html{color-scheme:dark;background:#161c1e;color:#e5efeb}
+body{max-width:44rem;margin:clamp(2rem,7vw,6rem) auto;padding:0 1.4rem;font:18px/1.65 system-ui,sans-serif}
+h1{font-size:clamp(2.5rem,6vw,4rem);line-height:1.1;letter-spacing:-.04em}
+h2{font-size:1.35rem;margin:2.5rem 0 .4rem;color:#a9f2d7}
+kbd,code{background:#293435;padding:.12em .35em;border-radius:.3em;overflow-wrap:anywhere}
+</style>
+<h1>FanizzaE</h1>
+<p>Der Arbeitsplatz verwendet Cinnamon und Debian 13. Im Anwendungsmenü findest du deine Programme und dieses Handbuch.</p>
+<h2>Dateien und Programme</h2>
+<p>Öffne im Dateimanager Thunar deinen persönlichen Ordner. Dort kannst du Dateien und Ordner anlegen, umbenennen, kopieren und in den Papierkorb verschieben. LibreOffice öffnet Textdokumente, Tabellen und Präsentationen. Für einfache Textdateien gibt es Mousepad, für PDFs Atril und für Bilder Ristretto.</p>
+<h2>Internet und Einstellungen</h2>
+<p>Über das Netzwerksymbol im Panel wählst du dein WLAN aus und gibst beim ersten Verbinden das Passwort ein. Nach der Installation merkt sich das System die Verbindung. Ein kabelgebundenes Netzwerk mit DHCP verbindet sich automatisch. Anzeige, Tastatur, Maus und Energieverwaltung findest du unter Einstellungen. Die Lautstärke regelst du über das Panel.</p>
+<h2>Hardware und Treiber</h2>
+<p>Der Kernel erkennt Grafik, Netzwerk, Laufwerke, Audio und Eingabegeräte schon beim Start des Installationsmediums. Unter „Hardwareübersicht“ im Anwendungsmenü siehst du die erkannten Geräte und aktiven Treiber. Im Terminal zeigt <code>lspci -nnk</code> PCI-Geräte mit dem geladenen Treiber. Für USB-Geräte nutze <code>lsusb -t</code>, für Netzwerkadapter <code>nmcli device status</code>.</p>
+<p>Das installierte System sucht nach dem Start und täglich nach Treiberupdates aus den Debian-Paketquellen. Ein neuer Kernel wird beim nächsten Neustart aktiv. Mit <code>journalctl -u fanizzae-update-drivers.service</code> kannst du den letzten Lauf prüfen.</p>
+<h2>Software und Updates</h2>
+<p>Nach der Festplatteninstallation meldest du dich mit deinem persönlichen Konto an. In Synaptic kannst du die Paketlisten neu laden, Aktualisierungen vormerken oder Software suchen und installieren. Im Terminal erledigen <code>sudo apt update</code> und danach <code>sudo apt upgrade</code> die Aktualisierung.</p>
+<h2>Live-Modus und Installation</h2>
+<p>Im Live-Modus liegt die Sitzung im Arbeitsspeicher. Sichere deine Dateien vor dem Ausschalten auf einem anderen Datenträger. Öffne auf dem Live-Desktop „FanizzaE installieren“, um Sprache, Tastatur, Ziellaufwerk und Benutzerkonto auszuwählen. Prüfe das Laufwerk in der Zusammenfassung. Die Option zum Löschen einer Festplatte entfernt ihre vorhandenen Daten.</p>
+<p>Nach erfolgreicher Installation startest du den Rechner neu und ziehst den Installationsstick beim Herunterfahren ab. Zum Abmelden, Neustarten oder Ausschalten öffnest du das Sitzungsmenü im Panel.</p>
+</html>

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+seed=/opt/emanuelef/models
+models=${OLLAMA_MODELS:?}
+stamp="$models/.emanuelef-preloaded"
+[ ! -e "$stamp" ] || exit 0
+
+mkdir -p "$models/blobs"
+for blob in "$seed/blobs/"*; do
+    target="$models/blobs/${blob##*/}"
+    [ -e "$target" ] || ln -s "$blob" "$target"
+done
+cp -Rn "$seed/manifests" "$models/"
+touch "$stamp"

@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+# systemd starts this service after udev. Existing Klassik data disks keep their layout.
+udevadm settle --timeout=20 || true
+if grep -qw fanizzae.install /proc/cmdline && [ -d /run/live/medium ]; then
+    tty=/dev/tty1
+    if grep -qw fanizzae.serial /proc/cmdline; then tty=/dev/ttyS0; else chvt 1; fi
+    exec <"$tty" >"$tty" 2>&1
+    if ! /usr/local/sbin/fanizzae-installer; then
+        echo 'Installation abgebrochen. Zum Ausschalten Eingabetaste druecken.'
+        read -r answer
+    fi
+    systemctl --no-block poweroff
+    exit 0
+fi
+storage=ram
+if [ -f /etc/fanizzae-installed ]; then
+    storage=installed
+else
+    for serial in /sys/block/vd*/serial; do
+        [ -r "$serial" ] || continue
+        read -r id < "$serial"
+        case "$id" in fanizzae-data|emafan-data) ;; *) continue ;; esac
+        device=${serial%/serial}
+        mkdir -p /mnt/state
+        if mount -t ext4 -o nodev,nosuid,noexec "/dev/${device##*/}" /mnt/state &&
+            mkdir -p /mnt/state/home && mount --bind /mnt/state/home /home/fanizzae; then
+            storage=disk
+        else
+            storage=error
+        fi
+        break
+    done
+fi
+printf 'FanizzaE Speicher: %s\n' "$storage"
+install -d -o 1000 -g 1000 -m 700 /run/fanizzae /home/fanizzae/.apps
+install -d -m 1777 /tmp/.X11-unix
+export FANIZZAE_STORAGE=$storage
+if /usr/bin/desktop; then exit 0; else status=$?; fi
+if [ "$status" -eq 12 ]; then
+    systemctl --no-block poweroff
+else
+    exit "$status"
+fi

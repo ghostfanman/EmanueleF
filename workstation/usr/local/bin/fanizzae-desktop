@@ -1,0 +1,51 @@
+#!/bin/sh
+# Apply defaults once per user and leave later desktop preferences intact.
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/fanizzae"
+mkdir -p "$settings"
+if [ ! -e "$settings/chrome-default-v1" ] && command -v google-chrome >/dev/null; then
+    if xdg-mime default google-chrome.desktop x-scheme-handler/http x-scheme-handler/https \
+        text/html application/xhtml+xml; then
+        touch "$settings/chrome-default-v1"
+    fi
+fi
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+    *:X-Cinnamon:*|*:Cinnamon:*)
+        if [ ! -e "$settings/cinnamon-v1" ]; then
+            /usr/local/bin/fanizzae-cinnamon && touch "$settings/cinnamon-v1"
+        fi
+        ;;
+    *:XFCE:*)
+        if [ ! -e "$settings/desktop-v1" ]; then
+            for attempt in $(seq 1 25); do
+                images=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$')
+                [ -n "$images" ] && break
+                sleep 1
+            done
+            if [ -n "$images" ]; then
+                wallpaper=/usr/share/backgrounds/fanizzae/Arbeitsplatz.png
+                # Xfce 4.20 reads workspace properties for each connected output.
+                xrandr --query | awk '$2 == "connected" {print $1}' | while IFS= read -r output; do
+                    property="/backdrop/screen0/monitor$output/workspace0/last-image"
+                    xfconf-query -c xfce4-desktop -p "$property" --create -t string -s "$wallpaper"
+                done
+                printf '%s\n' "$images" | while IFS= read -r property; do
+                    xfconf-query -c xfce4-desktop -p "$property" -s "$wallpaper"
+                done
+                xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/F7' --create -t string -s xfce4-terminal
+                xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/F8' --create -t string -s firefox-esr
+                set_default() {
+                    xfconf-query -c "$1" -p "$2" --create -t "$3" -s "$4"
+                }
+                set_default xsettings /Net/ThemeName string FanizzaE
+                touch "$settings/desktop-v1"
+            fi
+        fi
+        if [ ! -e "$settings/panel-v2" ]; then
+            /usr/local/bin/fanizzae-panel && touch "$settings/panel-v2"
+        fi
+        ;;
+esac
+if [ -d /run/live/medium ] && grep -qw fanizzae.setup /proc/cmdline; then
+    marker="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/fanizzae-setup"
+    if mkdir "$marker" 2>/dev/null; then exec calamares-install-debian; fi
+fi

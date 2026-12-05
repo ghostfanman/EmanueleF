@@ -1,0 +1,114 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/sbin:/usr/bin:/bin
+export LC_ALL=C
+
+parent_disk() {
+    item=$(readlink -f "/sys/class/block/${1##*/}")
+    if [ -e "$item/partition" ]; then item=${item%/*}; fi
+    echo "${item##*/}"
+}
+
+eligible() {
+    name=$1
+    case "$name" in sd[a-z]*|vd[a-z]*|nvme[0-9]*n[0-9]*|mmcblk[0-9]*) ;; *) return 1 ;; esac
+    sys=/sys/class/block/$name
+    [ -b "/dev/$name" ] && [ -d "/sys/block/$name" ] && [ "$(cat "$sys/ro")" = 0 ] || return 1
+    [ "$(cat "$sys/size")" -ge "$min_sectors" ] && [ "$name" != "$source_disk" ] || return 1
+    case "$(cat "$sys/serial" 2>/dev/null || true)" in fanizzae-data|emafan-data) return 1 ;; esac
+    for node in "$sys" "$sys"/*; do
+        [ "$node" = "$sys" ] || [ -f "$node/partition" ] || continue
+        set -- "$node"/holders/*
+        [ ! -e "$1" ] || return 1
+        num=$(cat "$node/dev")
+        if awk -v n="$num" '$3==n{found=1} END{exit !found}' /proc/self/mountinfo; then return 1; fi
+    done
+}
+
+cleanup() {
+    sync
+    if mountpoint -q "$target"/boot/efi; then umount "$target"/boot/efi; fi
+    if mountpoint -q "$target"; then umount "$target"; fi
+    rmdir "$target"
+}
+echo
+echo 'FanizzaE installieren'
+echo 'Suche das Installationsmedium ...'
+medium=/run/live/medium
+[ -f "$medium/boot/fanizzae-release" ] && [ -s "$medium/classic/filesystem.squashfs" ] || exit 1
+source_device=$(findmnt -n -o SOURCE --mountpoint "$medium")
+case "$(lsblk -dnro TYPE "$source_device")" in disk|part|rom) ;; *) echo 'Unbekanntes Installationsmedium.'; exit 1 ;; esac
+source_disk=$(parent_disk "$source_device")
+size=$(cat "$medium/classic/filesystem.size")
+# Reserve an EFI partition, filesystem overhead and room for a kernel update.
+min_gib=$(( (size + size / 10 + 1073741824 + 1073741823) / 1073741824 ))
+[ "$min_gib" -ge 4 ] || min_gib=4
+min_sectors=$(( min_gib * 2097152 ))
+target=$(mktemp -d /run/fanizzae-install.XXXXXXXX)
+trap cleanup EXIT
+echo "Verfuegbare ganze Laufwerke ab $min_gib GiB:"
+count=0
+for disk in /sys/block/*; do
+    name=${disk##*/}
+    if eligible "$name"; then
+        model=$(cat "$disk/device/model" 2>/dev/null || true)
+        printf '  %s  %s GiB  %s\n' "$name" "$(( $(cat "$disk/size") / 2097152 ))" "$model"
+        count=$((count + 1))
+    fi
+done
+[ "$count" -gt 0 ] || { echo 'Kein geeignetes Ziellaufwerk gefunden.'; exit 1; }
+while :; do
+    printf 'Laufwerksname (leere Eingabe bricht ab, H zeigt die Hardware): '
+    IFS= read -r selected
+    case "$selected" in
+        H|h) /usr/local/bin/fanizzae-hardware | more ;;
+        *) break ;;
+    esac
+done
+case "$selected" in ''|*[!a-z0-9]*) exit 1 ;; esac
+eligible "$selected" || { echo 'Ungueltiges Ziellaufwerk.'; exit 1; }
+dev=/dev/$selected
+echo "Alle Partitionen und Daten auf $dev werden geloescht."
+printf 'Zur Bestaetigung exakt INSTALLIEREN %s eingeben: ' "$selected"
+IFS= read -r confirm
+[ "$confirm" = "INSTALLIEREN $selected" ] || exit 1
+eligible "$selected" || exit 1
+echo 'Lege GPT, EFI-Systempartition und Linux-Systempartition an ...'
+sfdisk --wipe always --wipe-partitions always "$dev" <<'TABLE'
+label: gpt
+
+size=2MiB, type=21686148-6449-6E6F-744E-656564454649
+size=256MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+TABLE
+prefix=$dev
+case "$dev" in *[0-9]) prefix=${dev}p ;; esac
+esp=${prefix}2
+root=${prefix}3
+for attempt in $(seq 1 10); do [ -b "$root" ] && break; sleep 1; done
+mkfs.fat -F 32 -n FANIZZAE_EFI "$esp"
+mkfs.ext4 -q -F -L FANIZZAE_ROOT "$root"
+mount -t ext4 "$root" "$target"
+echo 'Installiere System, Desktop, Terminal und Firefox ...'
+unsquashfs -no-progress -f -d "$target" "$medium"/classic/filesystem.squashfs
+unsquashfs -no-progress -f -d "$target" "$medium"/classic/zz-fanizzae.squashfs
+# Debian kernel hooks maintain these paths when installing a newer kernel.
+test -s "$target"/vmlinuz
+test -s "$target"/initrd.img
+mkdir -p "$target"/boot/efi "$target"/boot/grub
+mount -t vfat "$esp" "$target"/boot/efi
+cp /usr/share/grub/unicode.pf2 "$target"/boot/grub/unicode.pf2
+uuid=$(blkid -s UUID -o value "$root")
+part=$(blkid -s PARTUUID -o value "$root")
+[ -n "$uuid" ] && [ -n "$part" ] || exit 1
+sed -e "s/@UUID@/$uuid/g" -e "s/@PART@/$part/g" "$medium"/boot/installed.cfg > "$target"/boot/grub/grub.cfg
+printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 2\n' "$uuid" "$(blkid -s UUID -o value "$esp")" > "$target"/etc/fstab
+echo 'Installiere GRUB fuer BIOS und UEFI ...'
+grub-install --target=i386-pc --boot-directory="$target"/boot --recheck "$dev"
+grub-install --target=x86_64-efi --boot-directory="$target"/boot --efi-directory="$target"/boot/efi --removable --no-nvram
+touch "$target"/etc/fanizzae-installed
+cleanup
+trap - EXIT
+echo 'Installation abgeschlossen. Zum Ausschalten Eingabetaste druecken.'
+echo 'Danach das Installationsmedium entfernen und von der Festplatte starten.'
+read -r answer

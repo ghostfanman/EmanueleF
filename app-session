@@ -1,0 +1,24 @@
+#!/bin/sh
+export DISPLAY=$2 HOME=/home/fanizzae/.apps USER=fanizzae LOGNAME=fanizzae
+export XDG_RUNTIME_DIR=/run/fanizzae MOZ_ENABLE_WAYLAND=0 GTK_USE_PORTAL=0
+export MOZ_CRASHREPORTER_DISABLE=1
+cd "$HOME" || exit 1
+case "$1" in
+    server)
+        exec /usr/bin/Xvfb "$DISPLAY" -screen 0 1024x670x24 -nolisten tcp -noreset -ac
+        ;;
+    client)
+        busybox mkdir -p "$HOME/firefox-profile"
+        /usr/bin/setxkbmap -model pc105 -layout de
+        case "$3" in
+            terminal)
+                exec /usr/bin/xterm -fa 'DejaVu Sans Mono' -fs 12 \
+                    -bg '#161b28' -fg '#e6e9f2' -T 'FanizzaE Terminal' -e /bin/sh
+                ;;
+            firefox)
+                exec /usr/bin/firefox-esr --no-remote --profile "$HOME/firefox-profile" about:blank
+                ;;
+        esac
+        ;;
+esac
+exit 2

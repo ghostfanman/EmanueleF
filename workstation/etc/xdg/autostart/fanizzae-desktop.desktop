@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=EmanueleF Arbeitsplatz
+Exec=/usr/local/bin/fanizzae-desktop
+OnlyShowIn=XFCE;X-Cinnamon;

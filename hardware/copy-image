@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Copy the cached package image into the ISO tree. SquashFS and overlayfs
+# report compressed disk usage, so use file lengths for the installer estimate.
+set -euo pipefail
+source_dir=$1
+destination=$2
+mkdir -p "$destination"
+cp "$source_dir"/{filesystem.squashfs,filesystem.packages,vmlinuz,initrd.img} "$destination/"
+LC_ALL=C unsquashfs -lln "$destination/filesystem.squashfs" | awk '
+    $1 ~ /^-/ { bytes += $3 }
+    END { if (!bytes) exit 1; printf "%.0f\n", bytes }
+' > "$destination/filesystem.size"

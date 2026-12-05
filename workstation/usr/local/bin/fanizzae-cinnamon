@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+gsettings set org.cinnamon.desktop.background picture-uri 'file:///usr/share/backgrounds/fanizzae/Arbeitsplatz.png'
+gsettings set org.cinnamon panels-enabled "['1:0:bottom']"
+gsettings set org.cinnamon panels-height "['1:41']"
+gsettings set org.cinnamon.desktop.default-applications.terminal exec xfce4-terminal
+gsettings set org.cinnamon.desktop.default-applications.terminal exec-arg --execute
+
+applets=
+for layout in \
+    left:0:menu:0 left:1:separator:1 left:2:grouped-window-list:2 \
+    right:1:systray:3 right:2:xapp-status:4 right:3:notifications:5 \
+    right:4:removable-drives:7 right:5:favorites:9 right:6:network:10 \
+    right:7:sound:15 right:8:printers:16 right:9:power:12 right:10:calendar:13 \
+    right:11:cornerbar:14 right:12:keyboard:8; do
+    position=${layout%:*}
+    applet=${position##*:}@cinnamon.org
+    [ -d "/usr/share/cinnamon/applets/$applet" ] || continue
+    applets="${applets:+$applets, }'panel1:${position%:*}:$applet:${layout##*:}'"
+done
+gsettings set org.cinnamon enabled-applets "[$applets]"
+gsettings set org.cinnamon favorite-apps \
+    "['google-chrome.desktop', 'nemo.desktop', 'xfce4-terminal.desktop', 'emanuelef-systemmonitor.desktop', 'cinnamon-settings.desktop']"
