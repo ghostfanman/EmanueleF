@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=EmanueleF
+Comment=Dunkles Glas mit Cyan und Violett
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=EmanueleF
+MetacityTheme=EmanueleF
+IconTheme=EmanueleF
+CursorTheme=Adwaita

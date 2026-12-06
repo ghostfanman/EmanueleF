@@ -10,8 +10,9 @@ if [ ! -e "$settings/chrome-default-v1" ] && command -v google-chrome >/dev/null
 fi
 case ":${XDG_CURRENT_DESKTOP:-}:" in
     *:X-Cinnamon:*|*:Cinnamon:*)
-        if [ ! -e "$settings/cinnamon-v1" ]; then
-            /usr/local/bin/fanizzae-cinnamon && touch "$settings/cinnamon-v1"
+        # v2 brings the EmanueleF 2027 look to accounts that already ran v1.
+        if [ ! -e "$settings/cinnamon-v2" ]; then
+            /usr/local/bin/fanizzae-cinnamon && touch "$settings/cinnamon-v2"
         fi
         ;;
     *:XFCE:*)
@@ -36,7 +37,8 @@ case ":${XDG_CURRENT_DESKTOP:-}:" in
                 set_default() {
                     xfconf-query -c "$1" -p "$2" --create -t "$3" -s "$4"
                 }
-                set_default xsettings /Net/ThemeName string FanizzaE
+                set_default xsettings /Net/ThemeName string EmanueleF
+                set_default xsettings /Net/IconThemeName string EmanueleF
                 touch "$settings/desktop-v1"
             fi
         fi

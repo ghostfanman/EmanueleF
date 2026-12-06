@@ -32,6 +32,21 @@ for file in etc/default/grub.d/60-fanizzae.cfg etc/plymouth/plymouthd.conf; do
 done
 theme=usr/share/plymouth/themes/emanuelef
 install -Dm644 -t "/$theme" "$theme"/*
+grub_theme=usr/share/grub/themes/emanuelef
+install -Dm644 -t "/$grub_theme" "$grub_theme"/*
+# EmanueleF look: themes, icons, login screen, terminal colours and defaults.
+cp -a --no-preserve=ownership usr/share/themes/EmanueleF usr/share/themes/FanizzaE /usr/share/themes/
+cp -a --no-preserve=ownership usr/share/icons/EmanueleF usr/share/icons/Papirus usr/share/icons/Papirus-Dark /usr/share/icons/
+cp -a --no-preserve=ownership usr/share/icons/hicolor /usr/share/icons/
+cp -a --no-preserve=ownership usr/share/doc/papirus-icon-theme /usr/share/doc/
+for icons in EmanueleF Papirus Papirus-Dark hicolor; do
+    gtk-update-icon-cache -q -f -t "/usr/share/icons/$icons" || true
+done
+install -Dm644 usr/share/glib-2.0/schemas/90_emanuelef.gschema.override /usr/share/glib-2.0/schemas/90_emanuelef.gschema.override
+glib-compile-schemas /usr/share/glib-2.0/schemas
+install -Dm644 usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_emanuelef.conf /usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_emanuelef.conf
+install -Dm644 etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml
+install -Dm644 usr/share/backgrounds/fanizzae/Anmeldung.png /usr/share/backgrounds/fanizzae/Anmeldung.png
 install -Dm644 etc/os-release /etc/os-release
 wallpaper=usr/share/backgrounds/fanizzae/Arbeitsplatz.png
 install -Dm644 "$wallpaper" "/$wallpaper"
@@ -55,4 +70,4 @@ systemctl enable ollama.service
 systemctl restart ollama.service
 update-initramfs -u -k all
 update-grub
-printf '%s\n' 'Update installiert. Starte EmanueleF neu, um das Startbild und die neue Menüleiste zu sehen.'
+printf '%s\n' 'Update installiert. Starte EmanueleF neu, um das neue Startlogo und das neue Design zu sehen.'

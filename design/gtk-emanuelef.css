@@ -1,0 +1,110 @@
+/* EmanueleF overrides, appended to the recoloured Adwaita dark theme by
+   workstation-gtk-theme.py. */
+
+@define-color em_night #070a14;
+@define-color em_base #0c1224;
+@define-color em_surface #111933;
+@define-color em_raised #18223f;
+@define-color em_line #24305a;
+@define-color em_text #e6ecff;
+@define-color em_muted #8b97bd;
+@define-color em_cyan #3fe0ff;
+@define-color em_violet #8c6cff;
+
+
+label:disabled, .dim-label { color: @em_muted; }
+
+/* Glass header bars, also used by Muffin for window borders. */
+headerbar, .titlebar, window.ssd headerbar.titlebar, window.csd headerbar.titlebar {
+    background-image: linear-gradient(to bottom, #1a2447, #0f1630);
+    border-color: @em_line;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
+    color: @em_text;
+}
+headerbar:backdrop, .titlebar:backdrop { background-image: linear-gradient(to bottom, #121a34, #0c1224); color: @em_muted; }
+decoration { border-radius: 12px 12px 0 0; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(63, 224, 255, 0.16); }
+decoration:backdrop { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+headerbar .title { font-weight: bold; }
+
+/* Raised 3D buttons with a soft top light. */
+button {
+    background-image: linear-gradient(to bottom, #213062, #172347);
+    border: 1px solid #2c3a6b;
+    border-radius: 9px;
+    color: @em_text;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.45);
+    text-shadow: none;
+}
+button:hover { background-image: linear-gradient(to bottom, #2a3c78, #1d2b58); border-color: rgba(63, 224, 255, 0.55); }
+button:active, button:checked { background-image: linear-gradient(to bottom, #13204a, #1a2a5c); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45); }
+button:disabled { background-image: none; background-color: #121a35; color: #56618a; box-shadow: none; }
+button.flat, headerbar button.titlebutton, .titlebar button.titlebutton { background-image: none; border-color: transparent; box-shadow: none; }
+button.flat:hover { background-color: rgba(63, 224, 255, 0.10); }
+button.suggested-action {
+    background-image: linear-gradient(to right, #26b5e0, #7a5cf0);
+    border-color: rgba(160, 240, 255, 0.6);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(63, 224, 255, 0.35), inset 0 1px rgba(255, 255, 255, 0.25);
+}
+button.suggested-action:hover { background-image: linear-gradient(to right, #45c8f0, #8d72ff); }
+button.destructive-action { background-image: linear-gradient(to bottom, #d2405f, #a8264a); border-color: #e0607d; }
+
+headerbar button.titlebutton.close, .titlebar button.titlebutton.close { color: #ffffff; }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: rgba(63, 224, 255, 0.18); border-radius: 50%; }
+headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover { background-color: #d2405f; }
+
+entry, spinbutton:not(.vertical) { border: 1px solid #2a3766; border-radius: 9px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35); }
+entry:focus, spinbutton:focus { border-color: @em_cyan; box-shadow: 0 0 0 2px rgba(63, 224, 255, 0.25), inset 0 2px 3px rgba(0, 0, 0, 0.35); }
+.sidebar, placessidebar list, stacksidebar list { background-color: #0a1020; border-right: 1px solid @em_line; }
+
+selection, *:selected, row:selected, iconview:selected, treeview.view:selected, .view:selected, entry selection, textview text selection {
+    background-color: #1f7fc0;
+    background-image: linear-gradient(to right, rgba(63, 224, 255, 0.55), rgba(140, 108, 255, 0.55));
+    color: #ffffff;
+}
+row:hover { background-color: rgba(63, 224, 255, 0.08); }
+
+menubar, .menubar { background-color: #0c1224; }
+menu, .menu, .context-menu, popover.menu > contents, popover > contents {
+    background-color: rgba(14, 20, 40, 0.97);
+    border: 1px solid rgba(63, 224, 255, 0.22);
+    border-radius: 12px;
+}
+menu menuitem, .menu menuitem { padding: 6px 12px; border-radius: 7px; }
+menu menuitem:hover, .menu menuitem:hover, modelbutton:hover {
+    background-image: linear-gradient(to right, rgba(63, 224, 255, 0.45), rgba(140, 108, 255, 0.45));
+    color: #ffffff;
+}
+tooltip, tooltip.background { background-color: rgba(10, 15, 30, 0.96); border: 1px solid rgba(63, 224, 255, 0.3); border-radius: 8px; color: @em_text; }
+
+notebook > header { background-color: #0a1020; border-color: @em_line; }
+notebook > header tab:checked { box-shadow: inset 0 -3px @em_cyan; color: #ffffff; }
+notebook > stack:not(:only-child) { background-color: @em_base; }
+
+switch { background-color: #1a2447; border-color: #2a3766; border-radius: 14px; }
+switch:checked { background-image: linear-gradient(to right, #26b5e0, #7a5cf0); border-color: rgba(160, 240, 255, 0.6); }
+switch slider { background-image: linear-gradient(to bottom, #f4f7ff, #c8d2ef); border-radius: 50%; border-color: rgba(0, 0, 0, 0.3); }
+check:checked, radio:checked { background-image: linear-gradient(to bottom, #3fd0f5, #6f63f0); border-color: #7fe6ff; color: #ffffff; }
+
+progressbar progress, scale highlight, levelbar block.filled {
+    background-image: linear-gradient(to right, @em_cyan, @em_violet);
+    border-color: transparent;
+}
+progressbar trough, scale trough, levelbar trough { background-color: #18223f; border-color: #24305a; }
+scale slider { background-image: linear-gradient(to bottom, #f4f7ff, #c8d2ef); border-color: @em_cyan; }
+
+scrollbar { background-color: transparent; border-color: transparent; }
+scrollbar slider { background-color: rgba(139, 151, 189, 0.45); border-radius: 8px; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: rgba(63, 224, 255, 0.7); }
+
+link, *:link { color: @em_cyan; }
+infobar.info > revealer > box { background-color: #17305a; }
+
+/* Xfce panel and desktop icons keep working in the Xfce session. */
+.xfce4-panel { background-color: rgba(10, 15, 30, 0.92); color: @em_text; }
+.xfce4-panel button:hover, .xfce4-panel button:checked { background-color: rgba(63, 224, 255, 0.16); color: #ffffff; border-radius: 8px; }
+XfdesktopIconView.view, .xfdesktop-icon-view.view { color: #ffffff; text-shadow: 0 1px 3px #000000; background-color: transparent; }
+
+/* Nemo and Calamares sidebars. */
+.nemo-window .sidebar { background-color: #0a1020; }
+.nemo-window .nemo-window-pane widget.entry { border-radius: 9px; }

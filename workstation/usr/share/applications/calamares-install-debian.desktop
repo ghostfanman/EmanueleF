@@ -3,6 +3,6 @@ Type=Application
 Name=Install EmanueleF
 Name[de]=EmanueleF installieren
 Exec=calamares-install-debian
-Icon=drive-harddisk
+Icon=emanuelef
 Terminal=false
 Categories=System;

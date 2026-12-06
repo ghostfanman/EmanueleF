@@ -4,16 +4,27 @@ Ein Debian-13-Arbeitsplatz mit Cinnamon, den du direkt vom USB-Stick ausprobiere
 
 [**ISO herunterladen**](https://github.com/ghostfanman/EmanueleF/releases/latest) · [Build-Anleitung](docs/BUILD.md)
 
-![EmanueleF mit Cinnamon, unterer Leiste und Installationssymbol](docs/cinnamon.jpg)
+![Installiertes EmanueleF mit Cinnamon, geöffnetem Anwendungsmenü und Glaskugel-Hintergrund](docs/cinnamon.jpg)
 
 ## Was du ausprobieren kannst
 
 - **Alltag und Büro.** Firefox ESR, LibreOffice, Nemo, Dokumentenbetrachter und Druckverwaltung stehen im Anwendungsmenü bereit.
 - **Hardware im Blick.** Der Systemmonitor zeigt CPU, RAM, Laufwerke und Prozesse. Auf ThinkPads zeigt er auch Akku, Temperaturen und Lüfterdrehzahl, sofern der Kernel diese Werte bereitstellt.
 - **Entwicklung und lokale KI.** Codex und Ollama sind vorinstalliert. Codex braucht beim ersten Einsatz eine Anmeldung. Ollama lädt das gewählte Modell beim ersten Aufruf und kann es danach lokal ausführen. Für größere Modelle wie Qwen 3.5 mit 9 Milliarden Parametern sind 16 GB RAM ein sinnvoller Ausgangspunkt.
+- **Eigenes Design.** Dunkle Glasoptik mit Cyan und Violett, Papirus-Symbole mit cyanfarbenen Ordnern, ein grafisches Bootmenü und ein animiertes EmanueleF-Startlogo.
 - **Ausprobieren und installieren.** Cinnamon startet vom USB-Stick. Der grafische Installer Calamares richtet den Arbeitsplatz auf der Festplatte ein. Über die erweiterten Startoptionen erreichst du außerdem den schlankeren Klassik-Desktop.
 
 Die öffentliche ISO verwendet Firefox ESR als Standardbrowser. [Google Chrome](https://www.google.com/chrome/) und [Claude Code](https://code.claude.com/docs/en/setup) kannst du direkt beim jeweiligen Anbieter beziehen.
+
+## Videos
+
+Die Videos liegen als Dateien im [Release](https://github.com/ghostfanman/EmanueleF/releases/tag/v1.0.0).
+
+- [Kurzvorstellung im Hochformat (9:16, 55 Sekunden)](https://github.com/ghostfanman/EmanueleF/releases/download/v1.0.0/EmanueleF-Design-9x16.mp4)
+- [Kurzvorstellung im Querformat (16:9, 55 Sekunden)](https://github.com/ghostfanman/EmanueleF/releases/download/v1.0.0/EmanueleF-Design-16x9.mp4)
+- [Komplette Installation in Echtzeit (12 Minuten)](https://github.com/ghostfanman/EmanueleF/releases/download/v1.0.0/EmanueleF-Installation.mp4)
+
+Alle Aufnahmen stammen aus einer virtuellen Maschine. Die Ollama-Szene in den Kurzvorstellungen läuft im Zeitraffer, und sie wurde mit dem persönlichen Build aufgenommen, in dem das Modell schon vorhanden ist. In der öffentlichen ISO lädt Ollama das Modell beim ersten Aufruf.
 
 ## Vom Download zum Desktop
 
@@ -22,7 +33,7 @@ Die öffentliche ISO verwendet Firefox ESR als Standardbrowser. [Google Chrome](
 3. Starte den Rechner über sein Bootmenü vom USB-Stick. Beim ThinkPad L14 Gen 1 öffnet **F12** das Bootmenü.
 4. Wähle **EmanueleF | Arbeitsplatz live starten**. Wenn du das System installieren möchtest, öffne **EmanueleF installieren** auf dem Desktop.
 
-Du brauchst einen x86-64-PC mit BIOS oder UEFI. Für UEFI muss Secure Boot für dieses Abbild deaktiviert sein. Der Installer verlangt ein Laufwerk mit mindestens **28 GiB**. Der Live-Start des öffentlichen Abbilds wurde als virtuelles USB-Laufwerk im UEFI-Modus geprüft. Die Treiberunterstützung hängt vom jeweiligen Gerät ab.
+Du brauchst einen x86-64-PC mit BIOS oder UEFI. Für UEFI muss Secure Boot für dieses Abbild deaktiviert sein. Der Installer verlangt ein Laufwerk mit mindestens **28 GiB**. Live-Start und Installation des öffentlichen Abbilds wurden in einer virtuellen Maschine im UEFI-Modus geprüft. Die Treiberunterstützung hängt vom jeweiligen Gerät ab.
 
 ## Rückmeldung
 

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=EmanueleF
+Description=Animiertes EmanueleF-KI-Startlogo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/emanuelef
+ScriptFile=/usr/share/plymouth/themes/emanuelef/emanuelef.script

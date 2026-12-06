@@ -37,7 +37,30 @@ cp -a workstation/. "$overlay/"
 ./hardware/install-support "$overlay"
 branding=etc/calamares/branding/debian
 python3 workstation-art.py "$overlay/usr/share/backgrounds/fanizzae/Arbeitsplatz.png" "$overlay/$branding"
-install -Dm644 "$overlay/$branding/fanizzae-icon.png" "$overlay/usr/share/icons/hicolor/128x128/apps/fanizzae.png"
+python3 workstation-art.py --icons "$overlay/usr/share/icons/hicolor"
+python3 workstation-art.py --icons "$overlay/usr/share/icons/EmanueleF"
+# Papirus icons from Debian trixie, with cyan folders as papirus-folders sets them.
+papirus_deb=papirus-icon-theme_20250501-1_all.deb
+papirus_checksum=a66fa824a217bcd7326d5adb8b910da99b621757603274001f1db01dd0d97a0b
+papirus_package="$cache/papirus/$papirus_deb"
+mkdir -p "$cache/papirus"
+if ! printf '%s  %s\n' "$papirus_checksum" "$papirus_package" | sha256sum --check --status; then
+    curl -fL --retry 2 -o "$papirus_package.part" "https://deb.debian.org/debian/pool/main/p/papirus-icon-theme/$papirus_deb"
+    printf '%s  %s\n' "$papirus_checksum" "$papirus_package.part" | sha256sum --check
+    mv "$papirus_package.part" "$papirus_package"
+fi
+dpkg-deb --fsys-tarfile "$papirus_package" | tar -x -C "$overlay" \
+    ./usr/share/icons/Papirus ./usr/share/icons/Papirus-Dark ./usr/share/doc/papirus-icon-theme
+find "$overlay/usr/share/icons/Papirus" "$overlay/usr/share/icons/Papirus-Dark" -type l -lname '*-blue*' |
+    while IFS= read -r link; do
+        target=$(readlink "$link")
+        cyan=${target/-blue/-cyan}
+        if [[ -e $(dirname "$link")/$cyan ]]; then ln -sfn "$cyan" "$link"; fi
+    done
+# hicolor keeps the cache of the base image; the new icons are found without it.
+for icons in Papirus Papirus-Dark EmanueleF; do
+    gtk-update-icon-cache -q -f -t "$overlay/usr/share/icons/$icons"
+done
 xorriso -abort_on FAILURE -osirrox on -indev "$cache/$base" \
     -extract /.disk "$tree/.disk" \
     -extract /dists "$tree/dists" -extract /pool "$tree/pool" \
@@ -66,26 +89,52 @@ mkdir -p "$overlay/usr/bin"
 unsquashfs -cat "$tree/live/filesystem.squashfs" "$launcher" | \
     sed 's|~/Desktop/calamares-install-debian.desktop|"$DESKTOP/calamares-install-debian.desktop"|g' > "$overlay/$launcher"
 chmod 755 "$overlay/$launcher"
-# Reuse the Plymouth script's password and status handling with our artwork.
+# Animated EmanueleF boot logo instead of the Debian Ceratopsian splash.
 theme=usr/share/plymouth/themes/emanuelef
-upstream_theme=usr/share/plymouth/themes/ceratopsian
-mkdir -p "$overlay/$theme"
-for asset in password_dot.png password_dot16.png password_field.png password_field16.png; do
-    unsquashfs -cat "$tree/live/filesystem.squashfs" "$upstream_theme/$asset" > "$overlay/$theme/$asset"
-done
-unsquashfs -cat "$tree/live/filesystem.squashfs" "$upstream_theme/ceratopsian.plymouth" |
-    sed 's/Name=.*/Name=EmanueleF/; s/Description=.*/Description=EmanueleF/; s/ceratopsian/emanuelef/g' > "$overlay/$theme/emanuelef.plymouth"
-unsquashfs -cat "$tree/live/filesystem.squashfs" "$upstream_theme/ceratopsian.script" |
-    sed 's/logoscale = 0.1;/logoscale = 0.55;/;
-         s/dim.logo.x = 0.01\*x0;/dim.logo.x = (x0 - dim.logo.xsize) \/ 2;/;
-         s/dim.logo.y = 0.99\*y0 - dim.logo.ysize;/dim.logo.y = (y0 - dim.logo.ysize) \/ 2;/' > "$overlay/$theme/emanuelef.script"
 python3 workstation-art.py --boot "$overlay/$theme"
+# The live initrd still carries Ceratopsian. A later cpio archive overrides it.
+initrd_extra="$work/initrd-extra"
+mkdir -p "$initrd_extra/usr/share/plymouth/themes"
+cp -a "$overlay/$theme" "$initrd_extra/usr/share/plymouth/themes/"
+install -Dm644 workstation/etc/plymouth/plymouthd.conf "$initrd_extra/etc/plymouth/plymouthd.conf"
+(cd "$initrd_extra" && find . -mindepth 1 | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet | zstd -q -19) >> "$tree/live/initrd.img"
+# GRUB theme for the ISO menu and the installed system, fonts with umlauts.
+grub_theme=usr/share/grub/themes/emanuelef
+python3 workstation-art.py --grub "$overlay/$grub_theme"
+dejavu=$(fc-match -f '%{file}' 'DejaVu Sans:style=Book')
+grub_ranges=0x20-0x7E,0xA0-0x17F,0x2013-0x2027,0x2190-0x21FF,0x25A0-0x25FF
+for size in 16 20; do
+    grub-mkfont -r "$grub_ranges" -s "$size" -o "$overlay/$grub_theme/dejavu-sans-$size.pf2" "$dejavu"
+done
+grub-mkfont -b -r "$grub_ranges" -s 20 -o "$overlay/$grub_theme/dejavu-sans-bold-20.pf2" \
+    "$(fc-match -f '%{file}' 'DejaVu Sans:style=Bold')"
+grub-mkfont -r "$grub_ranges" -s 16 -o "$overlay/$grub_theme/dejavu-sans-mono-16.pf2" \
+    "$(fc-match -f '%{file}' 'DejaVu Sans Mono:style=Book')"
+mkdir -p "$tree/boot/grub/themes"
+cp -a "$overlay/$grub_theme" "$tree/boot/grub/themes/"
+# Cinnamon shell theme and desktop defaults for every new account.
+upstream=$work/upstream
+unsquashfs -q -d "$upstream" "$tree/live/filesystem.squashfs" usr/share/cinnamon/theme usr/share/glib-2.0/schemas \
+    'usr/lib/x86_64-linux-gnu/libgtk-3.so.0.*'
+python3 workstation-cinnamon-theme.py "$upstream/usr/share/cinnamon/theme" "$overlay/usr/share/themes/EmanueleF/cinnamon"
+gresource extract "$upstream"/usr/lib/x86_64-linux-gnu/libgtk-3.so.0.* \
+    /org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css > "$upstream/adwaita-dark.css"
+python3 workstation-gtk-theme.py "$upstream/adwaita-dark.css" design/gtk-emanuelef.css \
+    "$overlay/usr/share/themes/EmanueleF/gtk-3.0/gtk.css"
+cp workstation/usr/share/glib-2.0/schemas/90_emanuelef.gschema.override "$upstream/usr/share/glib-2.0/schemas/"
+glib-compile-schemas --strict --targetdir="$overlay/usr/share/glib-2.0/schemas" "$upstream/usr/share/glib-2.0/schemas"
 ./workstation-tools.sh "$cache/terminal-tools" "$overlay" "$edition"
 if [[ $edition == personal ]]; then
     cp workstation-boot-update.sh "$overlay/"
     cp --reflink=auto "$chrome_package" "$work/google-chrome.deb"
     tar -I 'zstd -T4 -3' -cf "$work/EmanueleF-Cinnamon-Update.tar.zst" -C "$overlay" workstation-boot-update.sh \
-        etc/default/grub.d/60-fanizzae.cfg etc/plymouth/plymouthd.conf "$theme" \
+        etc/default/grub.d/60-fanizzae.cfg etc/plymouth/plymouthd.conf "$theme" "$grub_theme" \
+        usr/share/themes/EmanueleF usr/share/themes/FanizzaE usr/share/icons/EmanueleF \
+        usr/share/icons/Papirus usr/share/icons/Papirus-Dark usr/share/doc/papirus-icon-theme \
+        usr/share/icons/hicolor usr/share/glib-2.0/schemas/90_emanuelef.gschema.override \
+        usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_emanuelef.conf \
+        etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml \
+        usr/share/backgrounds/fanizzae/Anmeldung.png \
         etc/xdg/autostart/fanizzae-desktop.desktop etc/lightdm/lightdm.conf.d/90-emanuelef.conf \
         usr/local/bin/{fanizzae-desktop,fanizzae-panel,fanizzae-cinnamon,sysmon,btop,codex,claude,ollama} \
         usr/local/lib/fanizzae/systemmonitor.py usr/share/applications/emanuelef-systemmonitor.desktop \
@@ -111,9 +160,7 @@ sed -i -E 's/(requiredStorage:)[[:space:]]+[0-9.]+/\1 28/' "$overlay/etc/calamar
 brand=$branding/branding.desc
 mkdir -p "$overlay/${brand%/*}"
 unsquashfs -cat "$tree/live/filesystem.squashfs" "$brand" | \
-    sed -E '/^[[:space:]]*(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName):/s/:.*/: EmanueleF/; /^[[:space:]]*(version|shortVersion):/s/:.*/: "1.0"/; s/"debian-logo.png"/"fanizzae-icon.png"/; s/"welcome.png"/"fanizzae-welcome.png"/; s/#26475b/#1c2426/; s/#265370/#a9f2d7/; s/#fbfbfb/#12251e/; /^[[:space:]]*(donateUrl|productUrl|supportUrl|knownIssuesUrl|releaseNotesUrl):/d' > "$overlay/$brand"
-unsquashfs -cat "$tree/live/filesystem.squashfs" "$branding/show.qml" | \
-    sed 's/slide1.png/fanizzae-welcome.png/g; s/Welcome to Debian GNU\/Linux\./Willkommen bei EmanueleF./; s/The rest of the installation is automated and should complete in a few minutes\./Die Installation läuft./' > "$overlay/$branding/show.qml"
+    sed -E '/^[[:space:]]*(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName):/s/:.*/: EmanueleF/; /^[[:space:]]*(version|shortVersion):/s/:.*/: "1.0"/; s/"debian-logo.png"/"fanizzae-icon.png"/; s/"welcome.png"/"fanizzae-welcome.png"/; s/#26475b/#0c1224/; s/#265370/#1677b0/; s/#fbfbfb/#ffffff/; /^[[:space:]]*(donateUrl|productUrl|supportUrl|knownIssuesUrl|releaseNotesUrl):/d' > "$overlay/$brand"
 mksquashfs "$overlay" "$tree/live/zz-fanizzae.squashfs" -noappend -all-root -no-progress -comp zstd -Xcompression-level 3
 cp workstation.cfg "$tree/boot/grub/grub.cfg"
 grub-mkrescue -o "$work/$iso" "$tree" -volid FANIZZAE_1_0 -iso-level 3

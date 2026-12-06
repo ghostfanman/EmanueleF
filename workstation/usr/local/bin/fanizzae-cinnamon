@@ -3,7 +3,15 @@ set -e
 
 gsettings set org.cinnamon.desktop.background picture-uri 'file:///usr/share/backgrounds/fanizzae/Arbeitsplatz.png'
 gsettings set org.cinnamon panels-enabled "['1:0:bottom']"
-gsettings set org.cinnamon panels-height "['1:41']"
+gsettings set org.cinnamon panels-height "['1:44']"
+gsettings set org.cinnamon.desktop.background picture-options zoom
+gsettings set org.cinnamon.theme name EmanueleF
+gsettings set org.cinnamon.desktop.interface gtk-theme EmanueleF
+gsettings set org.cinnamon.desktop.interface icon-theme EmanueleF
+gsettings set org.cinnamon.desktop.wm.preferences theme EmanueleF
+gsettings set org.gnome.desktop.interface gtk-theme EmanueleF 2>/dev/null || true
+gsettings set org.gnome.desktop.interface icon-theme EmanueleF 2>/dev/null || true
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
 gsettings set org.cinnamon.desktop.default-applications.terminal exec xfce4-terminal
 gsettings set org.cinnamon.desktop.default-applications.terminal exec-arg --execute
 

@@ -14,6 +14,8 @@ Der erste Menüeintrag startet den Live-Arbeitsplatz. Unter „Erweiterte Option
 
 Zum Arbeitsplatz gehören Nemo, Firefox ESR, Xfce-Terminal, LibreOffice, Mousepad, Atril, Ristretto, Druckverwaltung, Audioeinstellungen, NetworkManager und Synaptic. Die Installation verwendet die Debian-Paketquellen für Software und Sicherheitsaktualisierungen. WLAN, Audio, Grafik und Drucker setzen passende Treiber und gegebenenfalls Firmware für die Geräte voraus. Das Handbuch im Anwendungsmenü ist offline verfügbar.
 
+Das Design heißt EmanueleF: dunkles Navy mit Glaseffekten, Akzente in Cyan und Violett, abgerundete Leiste und Menüs. Es besteht aus dem GTK- und Cinnamon-Theme `EmanueleF`, dem gleichnamigen Symbolthema auf Basis von Papirus Dark und dem Hintergrund `Arbeitsplatz.png`. Beim Start zeigt Plymouth das animierte EmanueleF-Logo, auch im Live-Modus. Unter Systemeinstellungen → Themen kannst du jedes Teil einzeln wechseln.
+
 Die Leiste am unteren Bildschirmrand beginnt links mit dem Anwendungsmenü. Die Kategorien stehen neben der Programmliste. Rechts zeigt die Leiste Statussymbole und die Uhr. Unter „System“ öffnest du den Systemmonitor. Er zeigt Prozessor, Arbeitsspeicher, Laufwerke, Prozesse und verfügbare ThinkPad-Sensoren. Über „btop öffnen“ siehst du zusätzliche Prozess- und Netzwerkdaten im Terminal.
 
 Im persönlichen Build stehen im Terminal `codex` und `claude` bereit. Beim ersten Aufruf kannst du dich mit deinem ChatGPT- bzw. Claude-Konto anmelden. Das Startupdate für vorhandene Arbeitsplatz-Installationen liegt unter `build/EmanueleF-Cinnamon-Update.tar.zst`. Entpacke es auf dem Zielrechner, führe im entpackten Ordner `sudo ./workstation-boot-update.sh` aus und starte neu. Das Update lädt Cinnamon aus den Debian-Paketquellen, falls es noch fehlt. Wenn LightDM deine bisherige Sitzung vorauswählt, kannst du am Anmeldebildschirm Cinnamon wählen.
@@ -41,13 +43,15 @@ Auf der Festplatte prüft der Dienst `fanizzae-update-drivers` nach dem Start un
 
 Der Aufruf `./build-usb.sh` baut die persönliche Ausgabe unter `build/FanizzaE-1.0-amd64.iso` und erzeugt das zugehörige Updatepaket.
 
-Der erste Build prüft das Debian-Live-Abbild 13.8.0 anhand seiner SHA-512-Prüfsumme. Eine temporäre QEMU-VM baut beide Debian-Systeme und bezieht den Kernel, Mesa und Firmware aus Trixie und Trixie-Backports. Ein eigener Build-Schritt ergänzt Cinnamon auf dem Arbeitsplatz. APT prüft die signierten Paketlisten. Die VM verwendet 8 GiB Arbeitsspeicher und eine mitwachsende virtuelle Arbeitsplatte von 35 GiB. Dafür braucht der Build Internet, QEMU, curl, xorriso, GRUB mit BIOS- und UEFI-Unterstützung, squashfs-tools, zstd, e2fsprogs, GCC mit X11-Headern und Xtst sowie Python mit Pillow und den Schriften DejaVu Sans und DejaVu Sans Mono.
+Der erste Build prüft das Debian-Live-Abbild 13.8.0 anhand seiner SHA-512-Prüfsumme. Eine temporäre QEMU-VM baut beide Debian-Systeme und bezieht den Kernel, Mesa und Firmware aus Trixie und Trixie-Backports. Ein eigener Build-Schritt ergänzt Cinnamon auf dem Arbeitsplatz. APT prüft die signierten Paketlisten. Die VM verwendet 8 GiB Arbeitsspeicher und eine mitwachsende virtuelle Arbeitsplatte von 35 GiB. Dafür braucht der Build Internet, QEMU, curl, xorriso, GRUB mit BIOS- und UEFI-Unterstützung samt `grub-mkfont`, squashfs-tools, zstd, cpio, e2fsprogs, dpkg-deb, `glib-compile-schemas`, `gtk-update-icon-cache`, fontconfig, GCC mit X11-Headern und Xtst sowie Python mit Pillow und den Schriften DejaVu Sans und DejaVu Sans Mono.
+
+Die Grafiken entstehen beim Build mit `workstation-art.py` aus `design/ki-kern.jpg` und der Schrift Orbitron (`design/fonts`, SIL Open Font License). Das Cinnamon-Theme leitet `workstation-cinnamon-theme.py` aus dem Standardtheme des Abbilds ab. Das Papirus-Paket aus Debian Trixie prüft der Build anhand seiner SHA-256-Summe.
 
 Die fertigen Dateisysteme bleiben im Build-Cache. Um die Pakete für ein neues Medium erneut aus den Paketquellen zu holen, verwende eine neue Revisionskennung, etwa `FANIZZAE_HARDWARE_REVISION=2026-12-05 ./build-usb.sh`.
 
 # FanizzaE Klassik 0.4
 
-FanizzaE ist ein installierbares Linux-System für x86-64 mit Live-Modus. Arbeitsplatz und Klassik verwenden ein dunkles Lamellenmotiv und mintfarbene Akzente. Der Klassik-Desktop zeichnet seine Oberfläche direkt auf den Framebuffer. Netzwerk, Hardware-Erkennung und Treiberupdates kommen aus Debian.
+FanizzaE ist ein installierbares Linux-System für x86-64 mit Live-Modus. Klassik verwendet ein dunkles Lamellenmotiv und mintfarbene Akzente. Der Klassik-Desktop zeichnet seine Oberfläche direkt auf den Framebuffer. Netzwerk, Hardware-Erkennung und Treiberupdates kommen aus Debian.
 
 ## Festplatteninstallation
 
