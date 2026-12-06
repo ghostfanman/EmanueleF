@@ -16,6 +16,22 @@ Ein Debian-13-Arbeitsplatz mit Cinnamon, den du direkt vom USB-Stick ausprobiere
 
 Die öffentliche ISO verwendet Firefox ESR als Standardbrowser. [Google Chrome](https://www.google.com/chrome/) und [Claude Code](https://code.claude.com/docs/en/setup) kannst du direkt beim jeweiligen Anbieter beziehen.
 
+## Lokale KI starten
+
+Öffne das Terminal und starte das vorinstallierte Ollama mit dem unzensierten Qwen-Modell:
+
+```bash
+ollama run huihui_ai/qwen3.5-abliterated:9b
+```
+
+Danach tippst du deine Frage ein und drückst Enter. Mit `/bye` beendest du den Chat. Mit `--think=false` antwortet das Modell direkt, ohne seinen Denkprozess auszuschreiben. Eine einzelne Frage kannst du auch gleich mitgeben:
+
+```bash
+ollama run --think=false huihui_ai/qwen3.5-abliterated:9b "Warum lieben Bastler Linux?"
+```
+
+Beim ersten Aufruf lädt Ollama das Modell herunter, das sind etwa 6,6 GB. Danach läuft die KI ohne Internet auf deinem Rechner. `ollama list` zeigt die vorhandenen Modelle. Empfohlen sind mindestens 16 GB RAM.
+
 ## Videos
 
 Die Videos liegen als Dateien im [Release](https://github.com/ghostfanman/EmanueleF/releases/tag/v1.0.0).
